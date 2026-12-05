@@ -28,10 +28,13 @@ services:
       - ./yarn.lock:/opt/yarn.lock
       - ./.env:/opt/app/.env
       - ./public/uploads:/opt/app/public/uploads
+    # Наружу Strapi не публикуется: сайт и админка идут через nginx (https://agedor.art/admin).
+    # Порт на localhost оставлен для обслуживания с самого сервера и через SSH-туннель.
     ports:
-      - "1337:1337"
+      - "127.0.0.1:1337:1337"
     networks:
       - strapi
+      - agedor-proxy
     depends_on:
       - strapiDB
 
@@ -49,10 +52,13 @@ services:
       - ./data:/var/lib/postgresql/data/ # if you want to use a bind folder
 
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     networks:
       - strapi
 
 networks:
   strapi:
     driver: bridge
+  # Общая сеть nginx (проект frontend) и Strapi. Создаётся один раз: docker network create agedor-proxy
+  agedor-proxy:
+    external: true

@@ -1,12 +1,13 @@
 # Creating multi-stage build for production
-FROM node:18-alpine as build
+FROM node:20-alpine as build
 RUN apk update && apk add --no-cache build-base gcc autoconf automake zlib-dev libpng-dev vips-dev git > /dev/null 2>&1
 ARG STRAPI_ADMIN_BACKEND_URL
 ENV NODE_ENV=production
 
 WORKDIR /opt/
 COPY package.json yarn.lock ./
-RUN yarn global add node-gyp
+# версия закреплена: свежие выпуски node-gyp требуют Node 22+, а Strapi 4 работает на Node 20
+RUN yarn global add node-gyp@^11
 RUN yarn config set network-timeout 600000 -g && yarn install --production
 ENV PATH /opt/node_modules/.bin:$PATH
 WORKDIR /opt/app
@@ -14,7 +15,7 @@ COPY . .
 RUN yarn build
 
 # Creating final production image
-FROM node:18-alpine
+FROM node:20-alpine
 RUN apk add --no-cache vips-dev
 ENV NODE_ENV=production
 WORKDIR /opt/
